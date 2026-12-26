@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
-import {KIT, KIT_NAME, VERSION} from '../lib/name.mjs';
+import {KIT, KIT_NAME, VERSION, NPX} from '../lib/name.mjs';
 import {banner, gold, dimmed, white, soft, para, red} from '../lib/banner.mjs';
 import {redact} from '../lib/privacy.mjs';
 import {label as browserLabel} from '../lib/ego.mjs';
@@ -26,8 +26,8 @@ const list = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boole
 // a path to show: relative when it is under here, else as is (the home folder becomes ~ on screen)
 const near = (p) => { const r = path.relative(process.cwd(), p); return !r ? '.' : r.startsWith('..') ? p : r; };
 const q = (p) => (/[\s"'$`\\]/.test(p) ? JSON.stringify(p) : p);
-// how hints spell the command: npx connect-ai-developer, or your own alias (CONNECT_AI_CMD=dev)
-const CMD = process.env.CONNECT_AI_CMD || `npx ${KIT_NAME}`;
+// how hints spell the command: npx from our repository, or your own alias (CONNECT_AI_CMD=dev)
+const CMD = process.env.CONNECT_AI_CMD || NPX;
 const textOpt = (n) => opt(n + '-file') ? fs.readFileSync(opt(n + '-file'), 'utf8') : opt(n, '');
 
 function hello() {
@@ -38,89 +38,91 @@ function hello() {
 }
 
 const HELP = `
-  npx ${KIT_NAME} demo                          try it on this computer: a service, its tests, check, the approval gate
-  npx ${KIT_NAME} setup                         four questions, then YOU pick payments, records and files from cards with sources
+  DEV below is  ${CMD}
+
+  DEV demo                          try it on this computer: a service, its tests, check, the approval gate
+  DEV setup                         four questions, then YOU pick payments, records and files from cards with sources
         --sell digital|subscription|physical|service  --buyers korea|world|both
         --budget free|small|any  --runs here|google|azure|aws|cloudflare|vercel|self       (show what fits)
         setup <folder> --pay toss,polar --records pglite --files r2      (make or change the service)
-  npx ${KIT_NAME} compare [payments|storage] [--all]   the cards, nothing chosen (--all: every option, 22 + 8 stores)
-  npx ${KIT_NAME} new <folder>                  a service with sign-up, pricing, dashboard and payments in test mode
+  DEV compare [payments|storage] [--all]   the cards, nothing chosen (--all: every option, 22 + 8 stores)
+  DEV new <folder>                  a service with sign-up, pricing, dashboard and payments in test mode
         --db json|sqlite|firestore|supabase|sql|kv   --files local|firebase|supabase|s3|gcs|azure   --stack next (Next.js plan)
         --records <id> [--files <id>]   a pick from the storage cards (pglite, neon, supabase, r2 ... see compare storage --all)
         --pay mock,toss,polar,paddle,paypal,stripe,lemonsqueezy
-  npx ${KIT_NAME} add payments <ids>            add providers to a service (puts empty key lines in .env)
-  npx ${KIT_NAME} add db <kind>                 switch the database (rules / migration files included)
-  npx ${KIT_NAME} add storage <id> [--files <id>]  records + files: local, firebase, supabase, r2, or any id from compare --all
-  npx ${KIT_NAME} keys                          which keys are set, test or live, what is missing (values never shown)
-  npx ${KIT_NAME} check                         live keys, .env in git, open DB rules, tables without RLS, secrets in the page ...
-  npx ${KIT_NAME} providers                     payment providers: fits, public fees with sources, test mode
-  npx ${KIT_NAME} stack                         the open source it works with, and licenses
+  DEV add payments <ids>            add providers to a service (puts empty key lines in .env)
+  DEV add db <kind>                 switch the database (rules / migration files included)
+  DEV add storage <id> [--files <id>]  records + files: local, firebase, supabase, r2, or any id from compare --all
+  DEV keys                          which keys are set, test or live, what is missing (values never shown)
+  DEV check                         live keys, .env in git, open DB rules, tables without RLS, secrets in the page ...
+  DEV providers                     payment providers: fits, public fees with sources, test mode
+  DEV stack                         the open source it works with, and licenses
 
-  npx ${KIT_NAME} github status                 login, branch, remote, open PRs (reads only)
-  npx ${KIT_NAME} github create <name> --private|--public   README, .gitignore, CI, Dependabot, weekly check;
+  DEV github status                 login, branch, remote, open PRs (reads only)
+  DEV github create <name> --private|--public   README, .gitignore, CI, Dependabot, weekly check;
                                                 then ONE plan: new repo + first push (--codeql adds CodeQL)
         --via cab   in your browser (ELDO; --via ego for Ego Lite), no GitHub CLI needed: fills github.com/new, shows it, Create only on yes
         --via gh    the GitHub CLI   (default: gh when it is signed in, else your browser)   --owner <org>  --description ".."
-  npx ${KIT_NAME} github route                  gh, your browser, and how git push signs in (Git Credential Manager, keychain, ssh)
-  npx ${KIT_NAME} github web                    read GitHub in your browser: About, visibility, rules, Actions (pass/fail + link),
+  DEV github route                  gh, your browser, and how git push signs in (Git Credential Manager, keychain, ssh)
+  DEV github web                    read GitHub in your browser: About, visibility, rules, Actions (pass/fail + link),
                                                 issues, PRs, Dependabot, Pages, secret names. Nothing changes
-  npx ${KIT_NAME} github web about --description ".." --topics a,b    plan: the About box
-  npx ${KIT_NAME} github web protect            plan: a rule for main in the browser (PRs, CI, no force push)
-  npx ${KIT_NAME} github web pages on|off       plan: GitHub Pages (--branch main --folder / or /docs)
-  npx ${KIT_NAME} github web visibility public|private   plan with a loud warning; GitHub asks YOU to confirm
-  npx ${KIT_NAME} github web secret NAME        opens New secret with the name filled; you paste the value
-  npx ${KIT_NAME} github upload                 plan: tiny project with no git sign-in, upload in the browser (100 files, 25 MB)
-  npx ${KIT_NAME} github protect                plan: protect main (PRs only, CI must pass, no force push)
-  npx ${KIT_NAME} github repo-create <name>     plan: new PRIVATE repo only (--public to make it public)
-  npx ${KIT_NAME} github push                   plan: push this branch (never force)
-  npx ${KIT_NAME} github pr --title "..."       plan: draft PR (--body / --body-file, --base main, --ready)
-  npx ${KIT_NAME} github issue --title "..."    plan: new issue (--body, --label)
-  npx ${KIT_NAME} github release --tag v0.1.0   plan: release on the pushed commit (--notes / --notes-file)
-  npx ${KIT_NAME} github pr-merge <number>      plan: merge only that exact PR head (--method squash|merge|rebase)
-  npx ${KIT_NAME} deploy                        the top 3 hosts for this project, with facts and sources (--all: all 13)
-  npx ${KIT_NAME} deploy <host>                 Dockerfile + GitHub Actions deploy workflow, then a PREVIEW plan
+  DEV github web about --description ".." --topics a,b    plan: the About box
+  DEV github web protect            plan: a rule for main in the browser (PRs, CI, no force push)
+  DEV github web pages on|off       plan: GitHub Pages (--branch main --folder / or /docs)
+  DEV github web visibility public|private   plan with a loud warning; GitHub asks YOU to confirm
+  DEV github web secret NAME        opens New secret with the name filled; you paste the value
+  DEV github upload                 plan: tiny project with no git sign-in, upload in the browser (100 files, 25 MB)
+  DEV github protect                plan: protect main (PRs only, CI must pass, no force push)
+  DEV github repo-create <name>     plan: new PRIVATE repo only (--public to make it public)
+  DEV github push                   plan: push this branch (never force)
+  DEV github pr --title "..."       plan: draft PR (--body / --body-file, --base main, --ready)
+  DEV github issue --title "..."    plan: new issue (--body, --label)
+  DEV github release --tag v0.1.0   plan: release on the pushed commit (--notes / --notes-file)
+  DEV github pr-merge <number>      plan: merge only that exact PR head (--method squash|merge|rebase)
+  DEV deploy                        the top 3 hosts for this project, with facts and sources (--all: all 13)
+  DEV deploy <host>                 Dockerfile + GitHub Actions deploy workflow, then a PREVIEW plan
         hosts: cloudrun vercel netlify cloudflare firebase swa azure-app amplify fly railway render coolify dokku
         --prod  --public  --project  --region  (firebase-rules: publish firestore.rules)
-  npx ${KIT_NAME} deploy rollback <host> --to <version>   plan: back to an earlier version
+  DEV deploy rollback <host> --to <version>   plan: back to an earlier version
 
-  npx ${KIT_NAME} care                          the weekly check: pull, install, test, npm audit, failed Actions runs (gh, or --via ego),
+  DEV care                          the weekly check: pull, install, test, npm audit, failed Actions runs (gh, or --via ego),
                                                 open issues; a health report, and fixes as branch + PR plans
-  npx ${KIT_NAME} care fix <n>                  make fix n on a new local branch, then plan its push + draft PR
-  npx ${KIT_NAME} care url <https://...>        the deployed address; care checks its /health each time
-  npx ${KIT_NAME} care pr                       after a CI fix on its care/ci-* branch: tests, then plan push + draft PR
+  DEV care fix <n>                  make fix n on a new local branch, then plan its push + draft PR
+  DEV care url <https://...>        the deployed address; care checks its /health each time
+  DEV care pr                       after a CI fix on its care/ci-* branch: tests, then plan push + draft PR
 
-  npx ${KIT_NAME} pending                       plans waiting for you
-  npx ${KIT_NAME} approve <id>                  run that plan, if nothing changed since you saw it (30 min)
+  DEV pending                       plans waiting for you
+  DEV approve <id>                  run that plan, if nothing changed since you saw it (30 min)
         --rehearse   browser and API steps only, up to the change (a click, a POST); then stop (for a first look or a shoot)
-  npx ${KIT_NAME} reject <id>                   drop it
+  DEV reject <id>                   drop it
 
-  npx ${KIT_NAME} backend [--all]               where the data lives: Firebase, Cloud Run + Firestore or Cloud SQL, Supabase, Neon,
+  DEV backend [--all]               where the data lives: Firebase, Cloud Run + Firestore or Cloud SQL, Supabase, Neon,
                                                 Turso, Cloudflare D1, or local (SQLite, PGlite): facts with sources, you pick
-  npx ${KIT_NAME} backend setup <id>            CLI first (the sign-in is yours), then a plan; connection info goes into .env
-  npx ${KIT_NAME} connect [provider] [what]     the consoles you used to click through by hand, in your browser (ELDO):
+  DEV backend setup <id>            CLI first (the sign-in is yours), then a plan; connection info goes into .env
+  DEV connect [provider] [what]     the consoles you used to click through by hand, in your browser (ELDO):
         connect toss keys | toss webhook        test keys into .env (never shown); the webhook form filled, saved on your OK
         connect kakao keys|redirect|on|app   naver app|keys|callback   google client|redirect
         connect paypal keys|app|webhook   polar token|webhook|products   paddle key|webhook|products   stripe keys|webhook|listen
         connect portone keys   cloudflare token --domain <d>   resend key
                                                 sign-in, codes, terms, business facts and payments: the gold banner, yours
-  npx ${KIT_NAME} login add kakao,naver,google  social login in the service: .env lines and the callback addresses to register
-  npx ${KIT_NAME} legal [--market korea|world|both]   terms, privacy and refund page frames with the law cited; every business
+  DEV login add kakao,naver,google  social login in the service: .env lines and the callback addresses to register
+  DEV legal [--market korea|world|both]   terms, privacy and refund page frames with the law cited; every business
                                                 fact is a blank you fill (never invented). legal check lists the blanks
-  npx ${KIT_NAME} research "one sentence" --competitor <url> (3 to 5)   a one-page revenue plan: competitors as read,
+  DEV research "one sentence" --competitor <url> (3 to 5)   a one-page revenue plan: competitors as read,
                                                 pricing ideas marked as estimates, payment fit, costs, legal, sources
-  npx ${KIT_NAME} domain search <name>          free or taken (RDAP) with prices read from the registrar API, dated
-  npx ${KIT_NAME} domain prices|buy <name.tld>  prices as each registrar shows them; buy opens the checkout and STOPS: you pay
-  npx ${KIT_NAME} domain dns <name.tld> --preset github-pages|vercel|cloudrun|firebase|custom   plan: records + check
-  npx ${KIT_NAME} domain email <name.tld>       plan: the domain in Resend and its DNS records
-  npx ${KIT_NAME} adopt [payments|login|legal|db] [ids]   an app you already have: what it uses, then new files under
+  DEV domain search <name>          free or taken (RDAP) with prices read from the registrar API, dated
+  DEV domain prices|buy <name.tld>  prices as each registrar shows them; buy opens the checkout and STOPS: you pay
+  DEV domain dns <name.tld> --preset github-pages|vercel|cloudrun|firebase|custom   plan: records + check
+  DEV domain email <name.tld>       plan: the domain in Resend and its DNS records
+  DEV adopt [payments|login|legal|db] [ids]   an app you already have: what it uses, then new files under
                                                 connect-ai/ on a new branch and the wiring steps; nothing of yours is edited
 
-  npx ${KIT_NAME} install-skill                 add the agent skill (Claude Code, Codex, Antigravity, Cursor, Gemini)
-  npx ${KIT_NAME} doctor                        Node, git, gh, Stripe / Firebase / Supabase / Vercel / gcloud CLIs, skill
+  DEV install-skill                 add the agent skill (Claude Code, Codex, Antigravity, Cursor, Gemini)
+  DEV doctor                        Node, git, gh, Stripe / Firebase / Supabase / Vercel / gcloud CLIs, skill
 
   --dir <project>   work on that folder instead of the current one
   --show            print your home folder, user name and GitHub account as they are (hidden by default)
-  CONNECT_AI_CMD=dev   hints use your alias instead of npx ${KIT_NAME}
+  CONNECT_AI_CMD=dev   hints use your alias instead of the long command
 `;
 
 // the store you picked added packages (db0, PGlite, FlyDrive ...): they need one npm install first

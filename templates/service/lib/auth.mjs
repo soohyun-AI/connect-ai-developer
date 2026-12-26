@@ -20,14 +20,17 @@ const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 export const newId = (p = '') => p + crypto.randomBytes(12).toString('base64url');
 
 export function cookies(req) {
-  return Object.fromEntries(String(req.headers.cookie || '').split(';').map((c) => c.trim().split('=')).filter((x) => x[0]).map(([k, ...v]) => [k, decodeURIComponent(v.join('='))]));
+  return Object.fromEntries(String(req.headers.cookie || '').split(';').map((c) => c.trim().split('=')).filter((x) => x[0]).map(([k, ...v]) => [k, plain(v.join('='))]));
 }
+// another app on the same address can leave a cookie that is not valid %-text: take it as it is
+const plain = (v) => { try { return decodeURIComponent(v); } catch { return v; } };
 export function sessionCookie(token, {secure = false, maxAge = 60 * 60 * 24 * 14} = {}) {
   return `sid=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? '; Secure' : ''}`;
 }
 
 export function makeAuth(store, {secure = false} = {}) {
-  const tries = new Map(); // ip -> {n, until}
+  const tries = new Map(); // ip + email -> {n, until}: behind a proxy everyone shares one ip
+  const wrongFrom = new Map(); // ip -> {n, until}: one place trying many accounts. Loose, because an office or a proxy shares one ip
   // a new session for someone already proven (a password, or a social login). An account made by a social
   // login has no password: checkPassword is false for it, so it signs in only through that login.
   async function startSession(user) {
@@ -46,14 +49,20 @@ export function makeAuth(store, {secure = false} = {}) {
       return user;
     },
     async logIn(email, password, ip = '') {
-      const t = tries.get(ip) || {n: 0, until: 0};
-      if (t.until > Date.now()) throw new Error('잠시 뒤에 다시 해 주세요');
-      const [user] = await store.find('users', 'email', String(email || '').trim().toLowerCase());
+      const who = String(email || '').trim().toLowerCase(), key = sha(`${ip} ${who}`);
+      const t = tries.get(key) || {n: 0, until: 0};
+      let w = wrongFrom.get(ip);
+      if (!w || w.until <= Date.now()) w = {n: 0, until: Date.now() + 60000};
+      if (t.until > Date.now() || w.n >= 50) throw new Error('잠시 뒤에 다시 해 주세요');
+      // counted before the password check, so many tries at the same moment do not slip past
+      tries.set(key, t); if (tries.size > 10000) tries.delete(tries.keys().next().value);
+      if (++t.n > 5) { t.until = Date.now() + 60000; t.n = 0; throw new Error('잠시 뒤에 다시 해 주세요'); }
+      w.n++; wrongFrom.delete(ip); wrongFrom.set(ip, w); if (wrongFrom.size > 10000) wrongFrom.delete(wrongFrom.keys().next().value);
+      const [user] = await store.find('users', 'email', who);
       if (!user || !checkPassword(password, user.password)) {
-        t.n++; if (t.n >= 5) { t.until = Date.now() + 60000; t.n = 0; } tries.set(ip, t);
         throw new Error('이메일이나 비밀번호가 맞지 않아요');
       }
-      tries.delete(ip);
+      tries.delete(key); w.n--;
       return startSession(user);
     },
     startSession,

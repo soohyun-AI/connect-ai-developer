@@ -49,7 +49,7 @@ Before launch, replace the plain buttons with each provider's official button de
 
 ## Refunds
 
-The buyer presses 환불 요청 on a paid order in 내 계정. An admin (an email in `ADMIN_EMAILS`) refunds on `/admin`, in full or in part; never more than what was paid minus what is already refunded. For everyone else `/admin` does not exist (404).
+The buyer presses 환불 요청 on a paid order in 내 계정. An admin (an email in `ADMIN_EMAILS`) refunds on `/admin`, in full or in part; never more than what was paid minus what is already refunded. For everyone else `/admin` does not exist (404). On any server other people can reach (everything but 127.0.0.1 on your own computer) the admin signs up first and adds the address to `ADMIN_EMAILS` after: nobody can sign up with an address that is already on the list.
 
 | Provider | Refund call (test / sandbox only) | Result |
 |---|---|---|

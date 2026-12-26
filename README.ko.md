@@ -10,10 +10,10 @@
 **개발 AI 자동화 에이전트예요. 한 문장 주시면 이 아이디어로 어떻게 돈을 벌 수 있는지 먼저 조사하고, 가입, 카카오, 네이버, 구글 로그인, 가격 페이지, DB, 결제, 환불, 약관 페이지까지 붙은 서비스를 만들어요. 백엔드, 결제사, 배포할 곳은 공식 페이지에서 읽은 내용을 읽은 날짜랑 같이 카드로 보여 드려요. 고르는 건 여러분들이에요. 고르시면 연결해요. 공식 CLI 나 API 가 있으면 그걸로 하고, 없으면 그동안 손으로 클릭하시던 콘솔 작업을 여러분들이 로그인해 둔 브라우저([ELDO](https://eldobrowser.com))에서 해요. 깃허브에 올리고, 배포하고, 도메인 찾아서 DNS 연결하고, 매주 점검까지 해요. 결제는 테스트 모드로만 돌고, 바깥에서 뭔가 바뀌는 건 여러분들이 "좋아" 하실 때만 해요. 로그인, 인증 코드, 약관 동의, 결제는 전부 여러분들 몫으로 남겨 둬요.**
 
 ```bash
-npx github:wonseokjung/connect-ai-developer install-skill
+npx --allow-git=root github:wonseokjung/connect-ai-developer install-skill
 ```
 
-Claude Code, Codex, Antigravity, Cursor 채팅창에 이 한 줄 붙여 넣고 설치해 달라고 하세요. 그다음에 새 채팅에서 이렇게 말해 보시면 돼요. "토스 테스트 결제 붙은 작은 서비스 하나 만들어 줘." Node.js 20 이상만 있으면 돼요. 기본 서비스는 따로 설치할 게 없어요. 클라우드 DB나 파일 저장소를 고르면 그거에 필요한 것만 버전 맞춰서 넣어 드려요. 결제사 테스트 키, GitHub, 배포 계정은 쓸 때 여러분들 걸로 연결하시면 돼요.
+Claude Code, Codex, Antigravity, Cursor 채팅창에 이 한 줄 붙여 넣고 설치해 달라고 하세요. 그다음에 새 채팅에서 이렇게 말해 보시면 돼요. "토스 테스트 결제 붙은 작은 서비스 하나 만들어 줘." Node.js 20 이상이랑 [Git](https://git-scm.com)만 있으면 돼요. 기본 서비스는 따로 설치할 게 없어요. 클라우드 DB나 파일 저장소를 고르면 그거에 필요한 것만 버전 맞춰서 넣어 드려요. 결제사 테스트 키, GitHub, 배포 계정은 쓸 때 여러분들 걸로 연결하시면 돼요.
 
 <p align="center"><img src="docs/shots/service.jpg" width="100%" alt="만들어진 서비스의 가격 페이지와 내 계정 화면"></p>
 <p align="center"><sub>데모로 만든 서비스예요. 왼쪽이 가격 페이지, 오른쪽이 주문 내역. 금액이 안 맞는 결제는 결제 완료로 안 넘어가요.</sub></p>
@@ -55,12 +55,12 @@ Claude Code, Codex, Antigravity, Cursor 채팅창에 이 한 줄 붙여 넣고 �
 
 ## 주기적으로 돌리기 (내 에이전트, 내 컴퓨터)
 
-`care` 는 혼자 돌려도 괜찮아요. 이 컴퓨터에서 받고, 설치하고, 테스트만 돌리고 보고서를 `.connect-ai-dev/care/` 에 남겨요. 푸시, 병합, 배포는 안 하거든요. 내 에이전트한테 매주 돌려 달라고 하시면 돼요. 예를 들면 Claude Code 예약 작업이나 cron(정해진 시간에 돌리는 예약) 한 줄로 `npx connect-ai-developer care --dir ~/my-service` 돌리고 보고서 가져오라고요. 이 에이전트가 알아서 예약을 걸지는 않아요. 깃허브에는 매주 도는 점검이 이미 들어가 있어요. `weekly-check` 가 매주 월요일에 점검 보고서를 이슈로 남겨요.
+`care` 는 혼자 돌려도 괜찮아요. 이 컴퓨터에서 받고, 설치하고, 테스트만 돌리고 보고서를 `.connect-ai-dev/care/` 에 남겨요. 푸시, 병합, 배포는 안 하거든요. 내 에이전트한테 매주 돌려 달라고 하시면 돼요. 예를 들면 Claude Code 예약 작업이나 cron(정해진 시간에 돌리는 예약) 한 줄로 `npx --allow-git=root github:wonseokjung/connect-ai-developer care --dir ~/my-service` 돌리고 보고서 가져오라고요. 이 에이전트가 알아서 예약을 걸지는 않아요. 깃허브에는 매주 도는 점검이 이미 들어가 있어요. `weekly-check` 가 매주 월요일에 점검 보고서를 이슈로 남겨요.
 
 ## 먼저 한번 해 보세요
 
 ```bash
-npx github:wonseokjung/connect-ai-developer demo
+npx --allow-git=root github:wonseokjung/connect-ai-developer demo
 ```
 
 이 컴퓨터 안에서만 돌아요. 계정도 키도 필요 없어요. 서비스 하나 만들고 테스트를 돌려요. 가입, 가짜 결제, 위조된 알림, 금액 틀린 알림, 같은 알림 두 번, 실결제 키까지요. 그다음에 일부러 실수 심어 둔 프로젝트를 점검해요. 마지막엔 배포 계획을 만들고 파일을 하나 바꿔요. 바뀐 걸 알아채고 그 계획을 막는 것까지 보여 줘요.
@@ -68,7 +68,7 @@ npx github:wonseokjung/connect-ai-developer demo
 <!-- team:start -->
 ## CONNECT AI LAB의 AI 에이전트 팀 (14) · ELDO 브라우저
 
-AI 에이전트를 오픈소스로 하나씩 만들고 있어요. 필요한 에이전트부터 데려가 쓰거나, [ELDO 브라우저](https://eldobrowser.com)와 [`wonseokjung/eldo`](https://github.com/wonseokjung/eldo)로 14종 전체를 한 번에 설치할 수 있어요 (`npx github:wonseokjung/eldo`).
+AI 에이전트를 오픈소스로 하나씩 만들고 있어요. 필요한 에이전트부터 데려가 쓰거나, [ELDO 브라우저](https://eldobrowser.com)와 [`wonseokjung/eldo`](https://github.com/wonseokjung/eldo)로 14종 전체를 한 번에 설치할 수 있어요 (`npx --allow-git=root github:wonseokjung/eldo`).
 
 <table>
 <tr><td width="34%" valign="top"><b>ELDO 브라우저 · 통합 허브</b><br><a href="https://eldobrowser.com"><code>eldobrowser.com</code></a> · <a href="https://github.com/wonseokjung/eldo"><code>eldo</code></a></td><td valign="top">AI 에이전트가 일하는 무료 브라우저(macOS 공증 · Windows). 로그인은 한 번, 실행은 AI 에이전트가 맡고 결제와 인증은 대표님께 넘겨요.</td></tr>
@@ -90,9 +90,9 @@ AI 에이전트를 오픈소스로 하나씩 만들고 있어요. 필요한 에�
 <!-- team:end -->
 ---
 
-명령은 `npx github:wonseokjung/connect-ai-developer help` 에 다 있어요. 에이전트가 따라 하는 순서는 [skill/SKILL.md](skill/SKILL.md) 에 있고요.
+명령은 `npx --allow-git=root github:wonseokjung/connect-ai-developer help` 에 다 있어요. 에이전트가 따라 하는 순서는 [skill/SKILL.md](skill/SKILL.md) 에 있고요.
 
-라이선스는 MIT + Commons Clause예요. 코드는 다 공개돼 있는데, 판매는 안 되는 라이선스거든요. 내 사업에 마음껏 쓰고 고치고 나눠도 돼요. 이 친구로 만든 서비스는 온전히 여러분들 거라서 그 서비스는 팔아도 돼요. 안 되는 건 하나예요. 이 도구 자체를 돈 받고 팔거나, 값어치가 전부 또는 거의 이 도구에서 나오는 유료 서비스를 만들어 파는 거요. 어떤 오픈소스 위에 만들었는지(unstorage, db0, FlyDrive, PGlite, GitHub CLI, Dependabot, 배포 회사마다 공식 CLI 와 Action, Coolify, Dokku 등), 라이선스랑 어떻게 쓰는지는 [NOTICE.md](NOTICE.md) 와 `npx connect-ai-developer stack` 에 있어요.
+라이선스는 MIT + Commons Clause예요. 코드는 다 공개돼 있는데, 판매는 안 되는 라이선스거든요. 내 사업에 마음껏 쓰고 고치고 나눠도 돼요. 이 친구로 만든 서비스는 온전히 여러분들 거라서 그 서비스는 팔아도 돼요. 안 되는 건 하나예요. 이 도구 자체를 돈 받고 팔거나, 값어치가 전부 또는 거의 이 도구에서 나오는 유료 서비스를 만들어 파는 거요. 어떤 오픈소스 위에 만들었는지(unstorage, db0, FlyDrive, PGlite, GitHub CLI, Dependabot, 배포 회사마다 공식 CLI 와 Action, Coolify, Dokku 등), 라이선스랑 어떻게 쓰는지는 [NOTICE.md](NOTICE.md) 와 `npx --allow-git=root github:wonseokjung/connect-ai-developer stack` 에 있어요.
 
 이런 도구를 내 AI 에이전트로 직접 만드는 법은 [비주얼 바이브코딩](https://www.aicitybuilders.com/vibecoding)에서 알려 드려요.
 

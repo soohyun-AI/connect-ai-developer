@@ -220,8 +220,8 @@ test('research: plan.md and plan.json, one page; every number has a source or a 
   assert.ok(md.includes('개인정보 보호법 제30조'));
   // costs: free tiers with their page; the domain line asks the registrar, no price
   assert.match(md, /- 모름: 도메인: connect-ai-developer domain search <이름>/);
-  assert.ok(md.includes('npx connect-ai-developer setup --sell subscription --buyers korea'));
-  assert.ok(md.includes('npx connect-ai-developer connect toss keys'));
+  assert.ok(md.includes('npx --allow-git=root github:wonseokjung/connect-ai-developer setup --sell subscription --buyers korea'));
+  assert.ok(md.includes('npx --allow-git=root github:wonseokjung/connect-ai-developer connect toss keys'));
 
   // every line with a number carries a source (an address) or a tag; money comes from a model page or a catalog
   const catalog = CATALOG();
@@ -354,7 +354,7 @@ test('adopt payments on the Next.js app: a local branch, new files under connect
   assert.match(doc, /You already have Stripe: keep it/);
   assert.match(doc, /You already have prisma/);
   assert.ok(doc.includes('TOSS_CLIENT_KEY=\n') && doc.includes('TOSS_SECRET_KEY=\n'), 'names only');
-  assert.ok(doc.includes('npx connect-ai-developer connect toss keys'));
+  assert.ok(doc.includes('npx --allow-git=root github:wonseokjung/connect-ai-developer connect toss keys'));
   assert.ok(!w.seen.some((f) => /^\.env/.test(path.basename(f))), 'a .env file was opened');
   for (const f of walk(path.join(dir, 'connect-ai'))) assert.ok(!fs.readFileSync(f, 'utf8').includes(SECRET), f);
   assert.ok(!JSON.stringify(r).includes(SECRET));

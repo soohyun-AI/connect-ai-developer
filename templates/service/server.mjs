@@ -41,6 +41,8 @@ export async function startServer({dir = HERE, dataDir = dir, env = {...process.
   // Deployed (Cloud Run, a https PUBLIC_URL) or with STRICT_KEYS=1, a missing key stops the server instead.
   guardTestMode(env, wanted);
   const strict = !!env.K_SERVICE || env.STRICT_KEYS === '1' || String(env.PUBLIC_URL || '').startsWith('https://');
+  // can anyone but the person at this computer reach it? Then signing up must not make an admin (it does not prove who owns an address)
+  const onlyHere = !strict && env.NODE_ENV !== 'production' && ['127.0.0.1', 'localhost', '::1'].includes(host) && /^$|^http:\/\/(localhost|127\.0\.0\.1|\[::1\])([:/]|$)/.test(env.PUBLIC_URL || '');
   const providers = [], waiting = [];
   for (const p of wanted) { provider(p); const miss = missingEnv(p, env); if (!miss.length) providers.push(p); else if (p === 'mock' && !strict) { env.MOCK_WEBHOOK_SECRET = crypto.randomBytes(24).toString('base64url'); providers.push(p); } else waiting.push({id: p, missing: miss}); }
   if (waiting.length && strict) throw new Error(waiting.map((w) => `${w.id} needs ${w.missing.join(', ')} in .env (test keys)`).join('; '));
@@ -92,7 +94,7 @@ export async function startServer({dir = HERE, dataDir = dir, env = {...process.
   const redirect = (res, to, headers = {}) => { res.writeHead(303, {Location: to, ...headers}); res.end(); };
   const readBytes = (req, limit = 65536) => new Promise((ok, bad) => {
     const chunks = []; let n = 0;
-    req.on('data', (c) => { n += c.length; if (n > limit) { bad(Object.assign(new Error('파일이 너무 커요'), {code: 413})); req.destroy(); } else chunks.push(c); });
+    req.on('data', (c) => { n += c.length; if (n > limit) { chunks.length = 0; bad(Object.assign(new Error('파일이 너무 커요'), {code: 413})); } else chunks.push(c); });
     req.on('end', () => ok(Buffer.concat(chunks))); req.on('error', bad);
   });
   const readBody = async (req, limit) => (await readBytes(req, limit)).toString('utf8');
@@ -239,8 +241,14 @@ export async function startServer({dir = HERE, dataDir = dir, env = {...process.
         const next = safeNext(url.searchParams.get('next')) ? url.searchParams.get('next') : '/dashboard';
         if (!form.pre || form.pre !== cookies(req).pre) return redirect(res, `${p}?e=${encodeURIComponent('페이지를 새로 고친 뒤 다시 해 주세요')}`);
         try {
+          if (p === '/signup' && !(onlyHere && !req.headers['x-forwarded-for']) && admins.includes(String(form.email || '').trim().toLowerCase())) {
+            log('[signup] refused: this address is in ADMIN_EMAILS. The owner signs up first and adds the address after, or uses a social login.');
+            throw new Error('이 이메일로는 여기서 가입할 수 없어요');
+          }
           if (p === '/signup') await auth.signUp(form.email, form.password);
-          const s = await auth.logIn(form.email, form.password, req.socket.remoteAddress);
+          // on Cloud Run the connection comes from Google; the caller is the last address Google adds (the ones before it can be made up)
+          const ip = (env.K_SERVICE && String(req.headers['x-forwarded-for'] || '').split(',').pop().trim()) || req.socket.remoteAddress;
+          const s = await auth.logIn(form.email, form.password, ip);
           return redirect(res, next, {'Set-Cookie': s.cookie});
         } catch (e) { return redirect(res, `${p}?e=${encodeURIComponent(e.message)}`); }
       }
@@ -343,7 +351,7 @@ export async function startServer({dir = HERE, dataDir = dir, env = {...process.
         const c = await provider(form.provider).createCheckout(order, {env, baseUrl, fetch: f});
         await withOrder(order.id, async (o) => { o.providerRef = c.ref; await store.put('orders', o.id, o); });
         if (!c.url) throw new Error('결제 페이지 주소를 받지 못했어요');
-        return redirect(res, c.url);
+        return redirect(res, c.url.startsWith(`${baseUrl}/`) ? c.url.slice(baseUrl.length) : c.url); // our own pay page: stay on this site
       }
 
       // files: only the owner reads, the type is checked by its first bytes, and it always downloads (never opens as a page)
@@ -359,7 +367,7 @@ export async function startServer({dir = HERE, dataDir = dir, env = {...process.
         const id = newId('f_');
         const key = `uploads/${me.user.id}/${id}${ALLOWED[type]}`;
         await files.put(key, file.bytes, type);
-        const name = String(file.filename || 'file').replace(/[\\/\r\n"]/g, '_').slice(0, 120) || 'file';
+        const name = [...String(file.filename || 'file')].slice(0, 120).join('').replace(/[\\/\r\n"]/g, '_') || 'file';
         await store.put('files', id, {id, user: me.user.id, name, type, size: file.bytes.length, key, created: new Date().toISOString()});
         return redirect(res, '/dashboard');
       }

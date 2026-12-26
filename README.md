@@ -10,10 +10,10 @@
 **An AI developer automation agent. Give it one sentence, and it researches how the idea can make money, then makes a service with sign-up, Kakao, Naver and Google login, a pricing page, a database, payments, refunds and legal pages. You pick the backend, the payment provider and the host from cards with today's facts; it connects them, using each provider's own CLI or API first and otherwise your own signed-in browser ([ELDO](https://eldobrowser.com)) for the console work you used to click through by hand. It puts the code on GitHub, deploys it, finds a domain and sets its DNS, and checks on it every week. Payments run in test mode only, nothing changes outside your computer until you say yes, and sign-ins, codes, terms and payments stay yours.**
 
 ```bash
-npx github:wonseokjung/connect-ai-developer install-skill
+npx --allow-git=root github:wonseokjung/connect-ai-developer install-skill
 ```
 
-Paste that line into your agent's chat (Claude Code, Codex, Antigravity, Cursor) and ask it to install. Then open a new chat and say: "Make me a small paid service with Toss test payments." Node.js 20 or newer is all you need. The starter needs no npm packages; pick a cloud database or file store and it adds only that library, at an exact version.
+Paste that line into your agent's chat (Claude Code, Codex, Antigravity, Cursor) and ask it to install. Then open a new chat and say: "Make me a small paid service with Toss test payments." You need Node.js 20 or newer and [Git](https://git-scm.com). The starter needs no npm packages; pick a cloud database or file store and it adds only that library, at an exact version.
 
 <p align="center"><img src="docs/shots/service.jpg" width="100%" alt="The pricing page and the account page of a service it made"></p>
 <p align="center"><sub>A service made by the demo. Left: pricing. Right: orders. A payment with the wrong amount never becomes "paid".</sub></p>
@@ -55,12 +55,12 @@ If any file changes after you saw the plan, the plan will not run. Same after 30
 
 ## Run it on a schedule (your agent, your computer)
 
-`care` is safe to run unattended: on this computer it pulls (fast-forward only), installs without install scripts, runs your own tests, writes a report into `.connect-ai-dev/care/`, and never pushes, merges or deploys. Ask your own agent to run it weekly, for example a Claude Code scheduled task or a cron line that runs `npx connect-ai-developer care --dir ~/my-service`, and to bring you the report. The kit installs no schedule by itself. The GitHub side already has one: the `weekly-check` workflow opens or updates a report issue every Monday.
+`care` is safe to run unattended: on this computer it pulls (fast-forward only), installs without install scripts, runs your own tests, writes a report into `.connect-ai-dev/care/`, and never pushes, merges or deploys. Ask your own agent to run it weekly, for example a Claude Code scheduled task or a cron line that runs `npx --allow-git=root github:wonseokjung/connect-ai-developer care --dir ~/my-service`, and to bring you the report. The kit installs no schedule by itself. The GitHub side already has one: the `weekly-check` workflow opens or updates a report issue every Monday.
 
 ## Try it first
 
 ```bash
-npx github:wonseokjung/connect-ai-developer demo
+npx --allow-git=root github:wonseokjung/connect-ai-developer demo
 ```
 
 Everything runs on your computer. No account, no key. It makes a service, runs that service's tests (sign-up, mock payment, a forged webhook, a wrong-amount webhook, the same webhook twice, a live key), checks a project with planted mistakes, and finally makes a deploy plan, changes a file, and shows the plan refusing to run.
@@ -68,7 +68,7 @@ Everything runs on your computer. No account, no key. It makes a service, runs t
 <!-- team:start -->
 ## CONNECT AI LAB's AI Agent Team (14) · ELDO Browser
 
-I build AI agents in the open, one by one. Grab the one you need, or browse and hire all 14 with [ELDO Browser](https://eldobrowser.com) and [`wonseokjung/eldo`](https://github.com/wonseokjung/eldo) (`npx github:wonseokjung/eldo`).
+I build AI agents in the open, one by one. Grab the one you need, or browse and hire all 14 with [ELDO Browser](https://eldobrowser.com) and [`wonseokjung/eldo`](https://github.com/wonseokjung/eldo) (`npx --allow-git=root github:wonseokjung/eldo`).
 
 <table>
 <tr><td width="34%" valign="top"><b>ELDO Browser · Open-Source Hub</b><br><a href="https://eldobrowser.com"><code>eldobrowser.com</code></a> · <a href="https://github.com/wonseokjung/eldo"><code>eldo</code></a></td><td valign="top">The free Browser for AI Agents (Apple Notarized macOS &amp; Windows). Sign in once; AI agents work in isolated gold spaces and hand off auth and payments to you.</td></tr>
@@ -90,9 +90,9 @@ I build AI agents in the open, one by one. Grab the one you need, or browse and 
 <!-- team:end -->
 ---
 
-Every command: `npx github:wonseokjung/connect-ai-developer help`. What the agent follows is in [skill/SKILL.md](skill/SKILL.md).
+Every command: `npx --allow-git=root github:wonseokjung/connect-ai-developer help`. What the agent follows is in [skill/SKILL.md](skill/SKILL.md).
 
-Source available under MIT with the Commons Clause (free to use, not for resale). Use it, change it, share it, and use it for your own business. The services you make with it are yours, and you can sell those. Do not Sell this tool: do not charge others for a product or service whose value comes entirely or substantially from this tool. See [LICENSE](LICENSE). The open source it is built on (unstorage, db0, FlyDrive, PGlite, GitHub CLI, Dependabot, each host's own CLI and Action, Coolify, Dokku and more), with licences and how each is used, is in [NOTICE.md](NOTICE.md) and `npx connect-ai-developer stack`.
+Source available under MIT with the Commons Clause (free to use, not for resale). Use it, change it, share it, and use it for your own business. The services you make with it are yours, and you can sell those. Do not Sell this tool: do not charge others for a product or service whose value comes entirely or substantially from this tool. See [LICENSE](LICENSE). The open source it is built on (unstorage, db0, FlyDrive, PGlite, GitHub CLI, Dependabot, each host's own CLI and Action, Coolify, Dokku and more), with licences and how each is used, is in [NOTICE.md](NOTICE.md) and `npx --allow-git=root github:wonseokjung/connect-ai-developer stack`.
 
 If you want to build tools like this with your own AI agent, I show you how in [Visual Vibe Coding](https://www.aicitybuilders.com/vibecoding).
 
